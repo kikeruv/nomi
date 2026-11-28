@@ -34,6 +34,14 @@
 ### Diagrama entidad-relación de las 4 tablas
 ![10_modelo_er.png](10_modelo_er.png)
 
+### Entrenamiento: modelo `nomi-detector` en Amazon Rekognition Custom Labels
+![11_rekognition_entrenamiento.png](11_rekognition_entrenamiento.png)
+
+### Escaneo de fotografía del refrigerador con detección de ingredientes
+![12_rekognition_escaneo_refri.png](12_rekognition_escaneo_refri.png)
+
+### Entrenamiento
+
 ## Faltan
 - ECS: servicio `nomi-api` corriendo y la imagen en ECR.
 - Cognito: User Pool y app client `nomi-web`.
