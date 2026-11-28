@@ -82,10 +82,10 @@ Código en `src/lambdas/`. Las 3 con runtime **Python 3.12** y rol **`LabRole`**
 |---|---|---|---|
 | `subir_foto` | `BUCKET=nomi-photos` | 10 s | `POST /photos` |
 | `ver_fotos` | `BUCKET=nomi-photos` | 10 s | `GET /photos` |
-| `procesar_foto` | — | 30 s | Trigger de S3 |
+| `procesar_foto` | `MODELO_ARN=<arn-nomi-detector>`, `MIN_CONFIANZA=12` | 30 s | Trigger de S3 |
 
-1. **Create function** para cada una, pega su `lambda_function.py` y **Deploy**.
-2. **`procesar_foto` → Add trigger → S3:** bucket `nomi-photos`, evento *All object create events*, prefijo `escaneos/`, sufijo `.jpg`.
+1. **Create function** para cada una, pega su `lambda_function.py`, configura sus variables de entorno y da **Deploy**.
+2. **`procesar_foto` → Add trigger → S3:** bucket `nomi-photos`, evento *All object create events*, prefijo `escaneos/` (sin sufijo fijo; la Lambda ignora archivos `.json` para soportar `.jpg`/`.jpeg`/`.png` sin bucles).
 3. **API Gateway `nomi` → Create resource** `/photos`:
    - `POST` → Lambda proxy → `subir_foto`, Authorization: el authorizer de Cognito.
    - `GET` → Lambda proxy → `ver_fotos`, Authorization: el authorizer de Cognito.
@@ -95,3 +95,19 @@ Código en `src/lambdas/`. Las 3 con runtime **Python 3.12** y rol **`LabRole`**
    ```json
    [{ "AllowedOrigins": ["*"], "AllowedMethods": ["PUT", "GET"], "AllowedHeaders": ["*"] }]
    ```
+
+## 8. Modelo de Rekognition Custom Labels (`nomi-detector`)
+El modelo permanece apagado (`STOPPED`) fuera de pruebas para conservar créditos del Learner Lab. Para encenderlo antes de probar o presentar, y apagarlo al terminar:
+
+```bash
+# Encender modelo
+aws rekognition start-project-version \
+  --project-version-arn "<MODELO_ARN>" \
+  --min-inference-units 1 \
+  --region us-east-1
+
+# Apagar modelo al terminar
+aws rekognition stop-project-version \
+  --project-version-arn "<MODELO_ARN>" \
+  --region us-east-1
+```

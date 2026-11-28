@@ -53,6 +53,7 @@ Todos piden sesión. `usuario_id` es el `sub` de Cognito.
 | `GET` | `/recetas?categoria=desayuno` | Recetas (la categoría usa el índice `CategoriaIndex`), ordenadas por lo que tienes en el refri |
 | `GET` | `/recetas/{receta_id}` | Una receta |
 
+
 ### Fotos del refri (Lambdas)
 | Método | Ruta | Qué hace | Respuesta |
 |---|---|---|---|
@@ -61,9 +62,14 @@ Todos piden sesión. `usuario_id` es el `sub` de Cognito.
 
 `ingredientes` es `null` mientras Rekognition sigue procesando la foto.
 
-**Subida de la foto:** el JS de la página (`escanear_refri.js`) pide la URL con `POST /photos` y luego hace un `PUT` directo a S3 con esa URL. La foto no pasa por API Gateway ni por la Lambda: la URL firmada solo deja subir ese archivo y vence en 5 minutos. Al llegar la foto, S3 dispara `procesar_foto`, que llama a Rekognition (`DetectLabels`), traduce las etiquetas a español y guarda `{ "ingredientes": [...] }` en un `.json` junto a la foto.
+**Subida de la foto:** el JS de la página (`escanear_refri.js`) pide la URL con `POST /photos` y luego hace un `PUT` directo a S3 con esa URL. La foto no pasa por API Gateway ni por la Lambda: la URL firmada solo deja subir ese archivo y vence en 5 minutos. Al llegar la foto en `escaneos/`, S3 dispara `procesar_foto`, que invoca Amazon Rekognition Custom Labels (`DetectCustomLabels`) sobre el modelo `nomi-detector` (24 etiquetas en español), filtra por confianza mínima y guarda el archivo `<nombre_imagen>.json` junto a la foto:
 
-Cada receta trae `imagen_url` (URL firmada de S3, 1 hora) y `en_refri` (ingredientes que tienes, o `null` si no has escaneado).
+```json
+{
+  "ingredientes": ["huevo", "limón", "yogur", "pollo", "leche"]
+}
+```
+
 
 ### Lo que valida el backend
 | Endpoint | Validación |
